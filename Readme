@@ -1,0 +1,32 @@
+**Partie A : Observer FormData, lire le formulaire et valider les champs**
+
+A1 · Observer FormData:
+1 : Que devient le champ creneau quand aucun bouton radio n'est coché ?
+
+Réponse : Le champ creneau est absent de l'objet JavaScript, car aucun bouton radio n'est sélectionné. Il n'est donc pas transmis par FormData.
+
+2 : Que devient quantite ?
+
+Réponse : Le champ quantite est toujours présent dans l'objet avec la valeur "1", car il possède une valeur par défaut dans le formulaire.
+
+A2 · Lire formulaire :
+
+L'opérateur ?? permet de remplacer un champ absent par une chaîne vide ("")
+
+A3 Les validations
+
+J'ai créé trois fonctions pour vérifier la taille du panier, la quantité et le créneau de retrait. Chaque fonction affiche un message si la valeur saisie est incorrecte.
+
+A4 Validation de la commande
+
+J'ai utilisé validerCommande() pour vérifier les quatre champs du formulaire : famille, taille, quantité et créneau. Les erreurs sont regroupées dans un objet.
+
+A5 Affichage des erreurs
+
+J'ai utilisé afficherErreurs() pour afficher les messages sous les champs concernés. Le premier champ qui contient une erreur reçoit automatiquement le focus.
+
+A6 Message global
+
+J'ai ajouté un message général en rouge qui indique le nombre d'erreurs à corriger. Si le formulaire contient des erreurs, l'envoi est arrêté.
+
+Résultat des tests : Partie A : OK 30 KO 0.

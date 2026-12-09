@@ -28,6 +28,7 @@ function validerFamille(v) {
 // Message : "Choisissez une taille de panier : S, M ou L."
 // Piège : "toString" est une propriété de tout objet. Utilisez Object.hasOwn(TAILLES, v).
 function validerTaille(v) {
+  if (!Object.hasOwn(TAILLES, v)) return "Choisissez une taille de panier : S, M ou L.";
   return ""; // à remplacer
 }
 
@@ -39,11 +40,18 @@ function validerTaille(v) {
 //   plus de MAX_PAR_FAMILLE -> "Une famille ne peut pas commander plus de 2 paniers."
 // Indice : String(v).trim(), Number(v), Number.isInteger(n).
 function validerQuantite(v) {
+  v = String(v).trim();
+  if (v === "") return "Indiquez le nombre de paniers.";
+  const n = Number(v);
+  if (!Number.isInteger(n)) return "Le nombre de paniers doit être un entier.";
+  if (n < 1) return "Commandez au moins 1 panier.";
+  if (n > MAX_PAR_FAMILLE) return "Une famille ne peut pas commander plus de 2 paniers.";
   return ""; // à remplacer
 }
 
 // TODO A3 : le créneau doit être dans CRENEAUX. Message : "Choisissez un créneau de retrait."
 function validerCreneau(v) {
+  if (!CRENEAUX.includes(v)) return "Choisissez un créneau de retrait.";
   return ""; // à remplacer
 }
 
@@ -90,6 +98,10 @@ function validerCommande(recu, commandes, sauf) {
   const verif = (champ, message) => { if (message) erreurs[champ] = message; };
 
   // TODO A4 : une ligne verif(...) par champ, avec les quatre fonctions de la partie A.
+  verif("famille", validerFamille(d.famille));
+  verif("taille", validerTaille(d.taille));
+  verif("quantite", validerQuantite(d.quantite));
+  verif("creneau", validerCreneau(d.creneau));
 
   // TODO B2 : deux règles qui dépendent des commandes déjà enregistrées.
   // 1. Une famille ne commande qu'une fois par semaine. Si la famille a déjà une commande :

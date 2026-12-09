@@ -30,16 +30,48 @@ function sauvegarder() { }
 // Piège (question A1) : un radio non coché est ABSENT de FormData. Remplacez l'absence par "".
 function lireFormulaire() {
   const d = Object.fromEntries(new FormData(formulaire));
-  return { famille: d.famille ?? "" /* à compléter : taille, quantite, creneau */ };
+  return { famille: d.famille ?? "" , taille: d.taille ?? "" , quantite: d.quantite ?? "" , creneau: d.creneau ?? "" };
 }
 
 // TODO A5 : pour chaque nom de CHAMPS :
 //   - écrire le message (ou "") dans la zone #erreur-<nom> avec textContent ;
-//   - poser aria-invalid="true" ou "false" sur le champ (formulaire.elements[nom]),
+//   - poser aria-invalid="true" ou "false" sur le champ (formulaire.elements[nom]),s
 //     SAUF pour "creneau" : un groupe de radios n'a pas de tagName, il n'a pas d'aria-invalid ;
 // puis donner le focus au premier champ en erreur (pour un groupe de radios : son premier bouton).
+
 function afficherErreurs(erreurs) {
+  let premierChamp = null;
+
+  for (const nom of CHAMPS) {
+    // Récupérer le message d'erreur
+    const erreur = erreurs[nom] ?? "";
+
+    // Afficher le message dans la page
+    document.querySelector(`#erreur-${nom}`).textContent = erreur;
+
+    // Récupérer le champ du formulaire
+    const champ = formulaire.elements[nom];
+
+    // Ne pas mettre aria-invalid sur le groupe de radios
+    if (nom !== "creneau") {
+      champ.setAttribute(
+        "aria-invalid",
+        erreur ? "true" : "false"
+      );
+    }
+
+    // Mémoriser le premier champ en erreur
+    if (erreur && premierChamp === null) {
+      premierChamp = nom === "creneau" ? champ[0] : champ;
+    }
+  }
+
+  // Donner le focus au premier champ en erreur
+  if (premierChamp !== null) {
+    premierChamp.focus();
+  }
 }
+
 
 function afficherMessage(texte, estErreur) {
   message.textContent = texte;
@@ -73,13 +105,22 @@ function afficher() {
 // TODO B1c, B4 : le gestionnaire du formulaire. Partie A : déjà écrit jusqu'à la validation.
 function envoyer(evenement) {
   evenement.preventDefault();
+  //console.log(Object.fromEntries(new FormData(formulaire)))
   const donnees = lireFormulaire();
+   // console.log(lireFormulaire())
   const erreurs = validerCommande(donnees, commandes, enEdition);
   afficherErreurs(erreurs);
   if (Object.keys(erreurs).length > 0) {
-    // TODO A6 : message rouge "Corrigez les 3 champ(s) signalé(s)." (le nombre d'erreurs) puis return
+    const nombreErreurs = Object.keys(erreurs).length;
+  // TODO A6 : message rouge "Corrigez les 3 champ(s) signalé(s)." (le nombre d'erreurs) puis return
+    afficherMessage(
+      `Corrigez les ${nombreErreurs} champ(s) signalé(s).`,
+      true
+    );
+
     return;
-  }
+}
+
   // La commande est correcte. TODO B1c : créer l'objet { famille (sans espaces), taille, quantite (nombre),
   // creneau, statut: "à retirer" }.
   // - si enEdition vaut null : l'ajouter avec un id (prochainId++), message
