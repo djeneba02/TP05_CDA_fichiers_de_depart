@@ -16,12 +16,31 @@ const euros = centimes => (centimes / 100).toFixed(2).replace(".", ",") + " €"
 // --- L'état : un tableau d'objets (fourni) --------------------------------
 // TODO B7 : au chargement, relire les commandes dans localStorage (clé "commandes"),
 // avec [] si rien n'est enregistré, et calculer prochainId (le plus grand id + 1).
+
 let commandes = [];
-let prochainId = 1;
-let enEdition = null;                      // id de la commande en cours de modification
+
+try {
+  commandes = JSON.parse(
+    localStorage.getItem("commandes")
+  ) || [];
+} catch {
+  commandes = [];
+}
+
+let prochainId = commandes.length > 0
+  ? Math.max(...commandes.map(c => c.id)) + 1
+  : 1;
+
+let enEdition = null;
+// id de la commande en cours de modification
 
 // TODO B7 : enregistrer le tableau dans localStorage (JSON.stringify).
-function sauvegarder() { }
+function sauvegarder() {
+  localStorage.setItem(
+    "commandes",
+    JSON.stringify(commandes)
+  );
+}
 
 // ============================ PARTIE A ======================================
 
@@ -99,8 +118,49 @@ function creerBouton(texte, action, id) {
 //     "3 panier(s) commandé(s) · 22,00 € · à commander au producteur : S 1, M 0, L 2"
 //     (utilisez totauxParTaille, coutTotal et euros).
 // Tout texte venant d'une saisie passe par textContent, jamais par innerHTML.
+
 function afficher() {
+  corps.replaceChildren();
+
+  commandes.forEach(commande => {
+    const ligne = document.createElement("tr");
+
+    ligne.append(
+      creerCellule(commande.famille),
+      creerCellule(commande.quantite + " × " + commande.taille),
+      creerCellule(commande.creneau),
+      creerCellule(commande.statut)
+    );
+
+    const actions = document.createElement("td");
+
+    actions.append(
+      creerBouton("Modifier", "modifier", commande.id),
+      creerBouton("Retiré", "retire", commande.id),
+      creerBouton("Supprimer", "supprimer", commande.id)
+    );
+
+    ligne.append(actions);
+    corps.append(ligne);
+  });
+
+  vide.hidden = commandes.length > 0;
+
+  const totaux = totauxParTaille(commandes);
+
+  const nombre = commandes.reduce((total, commande) => {
+    return total + commande.quantite;
+  }, 0);
+
+  resume.textContent =
+    nombre + " panier(s) commandé(s) · " +
+    euros(coutTotal(commandes)) +
+    " · à commander au producteur : " +
+    "S " + totaux.S + ", " +
+    "M " + totaux.M + ", " +
+    "L " + totaux.L;
 }
+
 
 // TODO B1c, B4 : le gestionnaire du formulaire. Partie A : déjà écrit jusqu'à la validation.
 function envoyer(evenement) {
@@ -119,7 +179,30 @@ function envoyer(evenement) {
     );
 
     return;
+    
 }
+  const commande = {
+    id: prochainId++,
+    famille: donnees.famille.trim(),
+    taille: donnees.taille,
+    quantite: Number(donnees.quantite),
+    creneau: donnees.creneau,
+    statut: "à retirer"
+  };
+
+  commandes.push(commande);
+
+  afficherMessage(
+    "Merci : la commande de la famille " +
+    commande.famille +
+    " est enregistrée.",
+    false
+  );
+
+  formulaire.reset();
+  formulaire.elements.quantite.value = 1;
+
+  afficher();
 
   // La commande est correcte. TODO B1c : créer l'objet { famille (sans espaces), taille, quantite (nombre),
   // creneau, statut: "à retirer" }.
@@ -133,8 +216,32 @@ function envoyer(evenement) {
 // TODO B4 : remplir le formulaire avec la commande d'identifiant `id`, mémoriser enEdition = id,
 // changer le texte du bouton en "Enregistrer la modification", montrer le bouton d'annulation
 // (hidden = false) et donner le focus au champ famille.
+
 function commencerEdition(id) {
+  const commande = commandes.find(c => c.id === id);
+
+  if (!commande) return;
+
+  formulaire.elements.famille.value = commande.famille;
+  formulaire.elements.taille.value = commande.taille;
+  formulaire.elements.quantite.value = commande.quantite;
+
+  const radios = formulaire.querySelectorAll(
+    'input[name="creneau"]'
+  );
+
+  radios.forEach(radio => {
+    radio.checked = radio.value === commande.creneau;
+  });
+
+  enEdition = id;
+
+  boutonEnvoyer.textContent = "Enregistrer la modification";
+  boutonAnnuler.hidden = false;
+
+  formulaire.elements.famille.focus();
 }
+
 function quitterEdition() { enEdition = null; boutonEnvoyer.textContent = "Enregistrer la commande"; boutonAnnuler.hidden = true; }
 
 // TODO B3, B5 : UN SEUL écouteur sur la liste (délégation). Retrouver le bouton cliqué avec
@@ -143,8 +250,29 @@ function quitterEdition() { enEdition = null; boutonEnvoyer.textContent = "Enreg
 //   "retire"    -> passer le statut à "retiré" avec map, sans muter l'objet d'origine ;
 //   "modifier"  -> commencerEdition(id) puis return ;
 // et enfin sauvegarder() puis afficher().
+
 function actionListe(evenement) {
+  const bouton = evenement.target.closest("button[data-action]");
+
+  if (!bouton) return;
+
+  const id = Number(bouton.dataset.id);
+  const action = bouton.dataset.action;
+
+  if (action === "supprimer") {
+    commandes = commandes.filter(c => c.id !== id);
+
+    if (enEdition === id) {
+      quitterEdition();
+      formulaire.reset();
+      formulaire.elements.quantite.value = 1;
+    }
+  }
+
+  sauvegarder();
+  afficher();
 }
+
 
 // --- Branchements (fournis) -----------------------------------------------
 formulaire.addEventListener("submit", envoyer);

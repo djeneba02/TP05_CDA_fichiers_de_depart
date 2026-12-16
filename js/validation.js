@@ -66,27 +66,86 @@ function cleFamille(nom) {
 // TODO B2 : renvoie la commande déjà enregistrée pour cette famille (ou undefined).
 // On compare avec cleFamille, et on ignore la commande dont l'id vaut `sauf` (celle qu'on modifie).
 // Indice : commandes.find(...)
+
 function commandeDeLaFamille(commandes, famille, sauf) {
-  return undefined; // à remplacer
+
+const existante = commandeDeLaFamille(
+  commandes,
+  d.famille,
+  sauf
+);
+
+if (existante) {
+  erreurs.famille =
+    "La famille " + d.famille.trim() +
+    " a déjà une commande cette semaine.";
 }
+
+if (erreurs.taille === undefined &&
+    erreurs.quantite === undefined) {
+
+  const reste = stockRestant(
+    commandes,
+    d.taille,
+    sauf
+  );
+
+  const quantite = Number(d.quantite);
+
+  if (quantite > reste) {
+    if (reste <= 0) {
+      erreurs.taille =
+        "Plus de paniers de taille " + d.taille +
+        " cette semaine.";
+    } else {
+      erreurs.taille =
+        "Il ne reste que " + reste +
+        " panier(s) de taille " + d.taille + ".";
+    }
+  }
+}
+
+  return commandes.find(commande =>
+    cleFamille(commande.famille) === cleFamille(famille)
+    && commande.id !== sauf
+  );
+}
+
 
 // TODO B2 : nombre de paniers de cette taille encore disponibles = STOCK[taille] moins
 // la somme des quantités déjà commandées pour cette taille (sans compter la commande `sauf`).
 // Indice : filter puis reduce.
+
 function stockRestant(commandes, taille, sauf) {
-  return 0; // à remplacer
+  const commandesTaille = commandes.filter(commande =>
+    commande.taille === taille && commande.id !== sauf
+  );
+
+  const total = commandesTaille.reduce((somme, commande) => {
+    return somme + commande.quantite;
+  }, 0);
+
+  return STOCK[taille] - total;
 }
+
 
 // TODO B1a : ce que le trésorier envoie au producteur le lundi : le nombre de paniers par taille.
 // Résultat attendu pour une liste vide : { S: 0, M: 0, L: 0 }
+
 function totauxParTaille(commandes) {
-  return { S: 0, M: 0, L: 0 }; // à remplacer
+  return commandes.reduce((total, commande) => {
+    total[commande.taille] += commande.quantite;
+    return total;
+  }, { S: 0, M: 0, L: 0 });
 }
+
 
 // TODO B1a : ce que les paniers coûtent à l'association, en centimes
 // (somme de TAILLES[taille].cout x quantité). Indice : reduce.
-function coutTotal(commandes) {
-  return 0; // à remplacer
+ function coutTotal(commandes) {
+  return commandes.reduce((total, commande) => {
+    return total + TAILLES[commande.taille].cout * commande.quantite;
+  }, 0);
 }
 
 // Valide toute la commande : renvoie un objet { champ: message }, vide si tout va bien
