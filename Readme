@@ -30,3 +30,25 @@ A6 Message global
 J'ai ajouté un message général en rouge qui indique le nombre d'erreurs à corriger. Si le formulaire contient des erreurs, l'envoi est arrêté.
 
 Résultat des tests : Partie A : OK 30 KO 0.
+Partie B – Gestion des commandes
+
+Dans cette partie, j’ai amélioré le formulaire de commande pour mieux gérer les demandes des familles.
+
+J’ai ajouté plusieurs vérifications pour éviter les erreurs, notamment le contrôle des informations saisies, la détection des commandes en double pour une même famille et la vérification du stock disponible.
+
+J’ai également ajouté la possibilité de rechercher et de filtrer les commandes, de modifier une commande, de la supprimer ou de la marquer comme retirée.
+
+Enfin, les commandes sont sauvegardées dans le navigateur avec localStorage. Cela permet de les retrouver même après avoir actualisé la page.
+Partie C – Inscription des familles
+
+Dans cette partie, j’ai créé un deuxième formulaire pour permettre aux familles de s’inscrire à la distribution des paniers.
+
+Le formulaire demande le nom, le prénom, le numéro de téléphone, l’adresse e-mail (facultative), le nombre de personnes et la taille du panier souhaitée.
+
+J’ai ajouté des validations pour vérifier les informations saisies. La taille du panier doit correspondre au nombre de personnes : S pour 1 à 2 personnes, M pour 3 à 4 personnes et L à partir de 5 personnes.
+
+J’ai également ajouté une vérification pour éviter qu’un même numéro de téléphone soit utilisé plusieurs fois. Pour cela, les espaces sont ignorés lors de la comparaison des numéros.
+
+Les inscriptions sont conservées en mémoire pendant l’utilisation de la page.
+
+Pour terminer, j’ai créé des tests automatiques avec Node.js afin de vérifier le fonctionnement des validations, y compris les cas limites.
